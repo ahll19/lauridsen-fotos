@@ -94,9 +94,19 @@ Location data in the files is removed from everything on the public pages, whose
 resized copies. The originals are kept on the server but never served. Client galleries are
 the exception: the client downloads the files exactly as uploaded.
 
-### Links in text
+### Links, bold and italic in text
 
-Descriptions, captions and page text can link elsewhere. A web address written out in full,
+Descriptions, captions and page text can be given emphasis: `**fed**` shows as **fed** and
+`*kursiv*` as *kursiv*. The asterisks have to touch the words and close on the same line; a
+lone asterisk is shown as typed. This is how a question in the FAQ on the pricing page is
+made to stand out:
+
+```text
+**Hvornår får jeg mine billeder?**
+Inden for to uger efter optagelsen.
+```
+
+The same text can link elsewhere. A web address written out in full,
 `https://…` or `www.…`, becomes a link by itself. To make words the link instead, write:
 
 ```text

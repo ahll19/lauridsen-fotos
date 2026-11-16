@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lauridsen-fotos\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-16 15:06+0100\n"
+"POT-Creation-Date: 2026-11-16 16:09+0100\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -31,13 +31,16 @@ msgstr ""
 "Intet blev gemt. Disse filer er ikke billeder, siden kan vise: %(names)s. "
 "Eksportér dem som JPEG, og prøv igen."
 
-#: core/text.py:53
+#: core/text.py:74
+#| msgid ""
+#| "Web addresses become links by themselves. To make words a link, write "
+#| "[the words](https://address)."
 msgid ""
 "Web addresses become links by themselves. To make words a link, write [the "
-"words](https://address)."
+"words](https://address). **Bold** and *italic* are written with asterisks."
 msgstr ""
 "Webadresser bliver selv til links. Skriv [ordene](https://adresse) for at "
-"gøre ord til et link."
+"gøre ord til et link. **Fed** og *kursiv* skrives med stjerner."
 
 #: galleries/admin.py:30 portfolio/admin.py:56 timeline/admin.py:28
 msgid "Add photographs"
@@ -488,9 +491,9 @@ msgstr "kontaktside"
 msgid "Contact page"
 msgstr "Kontaktside"
 
-#: pages/models.py:68
-msgid "FAQ / how booking works"
-msgstr "FAQ / sådan booker du"
+#: pages/models.py:68 templates/pages/pricing.html:36
+msgid "FAQ"
+msgstr "FAQ"
 
 #: pages/models.py:70
 msgid "Shown beneath the packages."
@@ -884,19 +887,19 @@ msgstr "Valgt"
 msgid "I want this one"
 msgstr "Dette vil jeg gerne have"
 
-#: templates/galleries/detail.html:92
+#: templates/galleries/detail.html:93
 #, python-format
 msgid ""
 "<strong data-selection-count>%(chosen_count)s</strong> of %(included)s chosen"
 msgstr ""
 "<strong data-selection-count>%(chosen_count)s</strong> af %(included)s valgt"
 
-#: templates/galleries/detail.html:94
+#: templates/galleries/detail.html:95
 #, python-format
 msgid "<strong data-selection-count>%(chosen_count)s</strong> chosen"
 msgstr "<strong data-selection-count>%(chosen_count)s</strong> valgt"
 
-#: templates/galleries/detail.html:100
+#: templates/galleries/detail.html:101
 #, python-format
 msgid ""
 "You have chosen <strong data-selection-extra>%(extra_count)s</strong> more "
@@ -907,23 +910,23 @@ msgstr ""
 "de %(included)s, der er inkluderet. Det må du gerne — vi aftaler de ekstra "
 "bagefter."
 
-#: templates/galleries/detail.html:105
+#: templates/galleries/detail.html:108
 msgid "Tick at least one photograph before confirming."
 msgstr "Sæt flueben ved mindst ét billede, før du bekræfter."
 
-#: templates/galleries/detail.html:109
+#: templates/galleries/detail.html:112
 msgid "A note for me, if you like"
 msgstr "En besked til mig, hvis du har lyst"
 
-#: templates/galleries/detail.html:114
+#: templates/galleries/detail.html:117
 msgid "Save and continue later"
 msgstr "Gem og fortsæt senere"
 
-#: templates/galleries/detail.html:115
+#: templates/galleries/detail.html:118
 msgid "Confirm my choice"
 msgstr "Bekræft mit valg"
 
-#: templates/galleries/detail.html:117
+#: templates/galleries/detail.html:120
 msgid ""
 "Confirming sends your choice to me. After that it can only be changed by "
 "getting in touch."
@@ -1006,10 +1009,6 @@ msgstr "Forespørg"
 #: templates/pages/pricing.html:31
 msgid "Packages are being put together — get in touch in the meantime."
 msgstr "Pakkerne er ved at blive sat sammen — skriv endelig i mellemtiden."
-
-#: templates/pages/pricing.html:36
-msgid "How booking works"
-msgstr "Sådan booker du"
 
 #: templates/portfolio/album.html:33
 msgid "No photographs in this album yet."

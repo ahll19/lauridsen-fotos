@@ -481,6 +481,38 @@ class TextLinkTests(TestCase):
         self.assertNotIn("<a", html)
         self.assertIn("[klik](javascript:alert(1))", html)
 
+    def test_bold_and_italic(self):
+        self.assertEqual(
+            self.render("**Hvornår** får jeg *mine* billeder?"),
+            "<strong>Hvornår</strong> får jeg <em>mine</em> billeder?",
+        )
+        self.assertEqual(
+            self.render("**fed og *kursiv* her**"), "<strong>fed og <em>kursiv</em> her</strong>"
+        )
+
+    def test_stray_asterisks_are_left_as_typed(self):
+        for text in ("2 * 3 * 4", "pris*", "* punkt et\n* punkt to", "a ** b", "**ikke lukket"):
+            with self.subTest(text=text):
+                self.assertEqual(self.render(text), text.replace("\n", "<br>"))
+
+    def test_emphasis_works_around_links_and_never_inside_addresses(self):
+        html = self.render("**Se [siden](/kontakt/)** og https://example.com/a*b*c/")
+        self.assertIn('<strong>Se <a href="/kontakt/">siden</a></strong>', html)
+        self.assertIn('href="https://example.com/a*b*c/"', html)
+
+    def test_emphasis_cannot_smuggle_html(self):
+        html = self.render("**<img src=x onerror=alert(1)>** \x01script\x02")
+        self.assertNotIn("<img", html)
+        self.assertEqual(html.count("<strong>"), 1)
+
+    def test_pricing_page_heading_is_faq(self):
+        from pages.models import PricingSettings
+
+        PricingSettings.objects.update_or_create(pk=1, defaults={"faq_da": "**Hvad koster det?**"})
+        response = self.client.get(reverse("pages:pricing"))
+        self.assertContains(response, "<h2>FAQ</h2>")
+        self.assertContains(response, "<strong>Hvad koster det?</strong>")
+
     def test_plain_text_keeps_only_the_words(self):
         from core.text import plain_text
 

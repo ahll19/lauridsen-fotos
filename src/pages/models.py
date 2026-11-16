@@ -65,7 +65,7 @@ class PricingSettings(SingletonModel):
     heading = models.CharField(_("heading"), max_length=180, blank=True)
     intro = models.TextField(_("introduction"), blank=True, help_text=LINK_HELP)
     faq = models.TextField(
-        _("FAQ / how booking works"),
+        _("FAQ"),
         blank=True,
         help_text=format_lazy("{} {}", _("Shown beneath the packages."), LINK_HELP),
     )

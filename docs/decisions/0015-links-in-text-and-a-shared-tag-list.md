@@ -18,7 +18,8 @@ same subject gets spelled several ways, and the filter matched text inside other
 
 **Links.** Text fields stay plain text, and no HTML is ever taken from them. When a page is
 rendered, a bare web address becomes a link, and `[words](https://address)` makes the words
-a link. Targets may be http(s), `mailto:` or a path on this site. This is done by one
+a link. Targets may be http(s), `mailto:` or a path on this site. `**words**` are shown
+bold and `*words*` in italics. This is done by one
 template filter (`core/text.py`); there is no editor, no Markdown library and no JavaScript.
 
 A full Markdown or WYSIWYG editor was not chosen. It would bring a dependency, invite
