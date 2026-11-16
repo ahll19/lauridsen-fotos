@@ -19,6 +19,8 @@ logger = logging.getLogger(__name__)
 # Long enough that guessing is hopeless, short enough to paste into a message.
 SLUG_BYTES = 16
 PASSWORD_WORDS_BYTES = 9
+# A note is a sentence or two to the photographer, not a letter.
+SELECTION_NOTE_LENGTH = 2000
 
 
 def generate_slug():
@@ -92,6 +94,29 @@ class ClientGallery(models.Model):
     )
     zip_built_at = models.DateTimeField(_("ZIP built"), null=True, blank=True, editable=False)
 
+    # --- Selection (ADR 0017) ------------------------------------------------
+    selection_mode = models.BooleanField(
+        _("the client chooses photographs"),
+        default=False,
+        help_text=_(
+            "The client ticks the photographs they want and confirms. While this is on, "
+            "photographs are shown at screen size only and nothing can be downloaded."
+        ),
+    )
+    included_count = models.PositiveIntegerField(
+        _("photographs included"),
+        null=True,
+        blank=True,
+        help_text=_(
+            "How many photographs the agreement covers. The client is told when they "
+            "choose more. Leave empty for no number."
+        ),
+    )
+    selection_confirmed_at = models.DateTimeField(
+        _("selection confirmed"), null=True, blank=True, editable=False
+    )
+    selection_note = models.TextField(_("note from the client"), blank=True, editable=False)
+
     objects = ClientGalleryQuerySet.as_manager()
 
     class Meta:
@@ -130,6 +155,40 @@ class ClientGallery(models.Model):
     @property
     def days_remaining(self):
         return max(0, (self.expires_at - timezone.now()).days)
+
+    # --- Selection -----------------------------------------------------------
+
+    @property
+    def downloads_allowed(self):
+        return not self.selection_mode
+
+    @property
+    def selection_confirmed(self):
+        return self.selection_confirmed_at is not None
+
+    def selected_photos(self):
+        return self.photos.filter(selected=True)
+
+    def extra_count(self, chosen):
+        """How many of `chosen` photographs are beyond the included number, if one is set."""
+        if self.included_count is None:
+            return 0
+        return max(0, chosen - self.included_count)
+
+    def save_selection(self, photo_ids):
+        """Tick exactly these photographs. Ids that are not this gallery's are ignored."""
+        self.photos.exclude(pk__in=photo_ids).filter(selected=True).update(selected=False)
+        self.photos.filter(pk__in=photo_ids, selected=False).update(selected=True)
+
+    def confirm_selection(self, note=""):
+        self.selection_confirmed_at = timezone.now()
+        self.selection_note = note.strip()[:SELECTION_NOTE_LENGTH]
+        self.save(update_fields=["selection_confirmed_at", "selection_note"])
+
+    def reopen_selection(self):
+        """Let the client change their mind. Their ticks and note are kept."""
+        self.selection_confirmed_at = None
+        self.save(update_fields=["selection_confirmed_at"])
 
     # --- Files ---------------------------------------------------------------
 
@@ -218,6 +277,7 @@ class GalleryPhoto(OrderedModel):
         ClientGallery, on_delete=models.CASCADE, related_name="photos", verbose_name=_("gallery")
     )
     image = models.ImageField(_("image"), upload_to=gallery_photo_path)
+    selected = models.BooleanField(_("chosen by the client"), default=False)
 
     order_with_respect_to = "gallery"
 

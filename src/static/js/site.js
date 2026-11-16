@@ -1,5 +1,6 @@
 /*
-  The whole of the site's JavaScript: a lightbox, a mobile menu, and copy deterrents.
+  The whole of the site's JavaScript: a lightbox, a mobile menu, the count while choosing
+  photographs in a client gallery, and copy deterrents.
   No framework, no build step — everything here runs straight from the file.
 */
 
@@ -32,6 +33,33 @@
     });
   }
 
+  // --- Choosing photographs in a client gallery -----------------------------
+  // The page works without this: the server counts on save. This only keeps the count,
+  // the "more than included" notice and the outline in step while boxes are ticked.
+  var selection = document.querySelector("[data-selection]");
+
+  if (selection) {
+    var included = parseInt(selection.getAttribute("data-included"), 10);
+    var countNode = selection.querySelector("[data-selection-count]");
+    var overNode = selection.querySelector("[data-selection-over]");
+    var extraNode = selection.querySelector("[data-selection-extra]");
+
+    selection.addEventListener("change", function (event) {
+      if (event.target.name !== "photos") {
+        return;
+      }
+      var chosen = selection.querySelectorAll('input[name="photos"]:checked').length;
+      event.target.closest(".photo").classList.toggle("is-chosen", event.target.checked);
+      if (countNode) {
+        countNode.textContent = chosen;
+      }
+      if (overNode && !isNaN(included)) {
+        overNode.hidden = chosen <= included;
+        extraNode.textContent = Math.max(0, chosen - included);
+      }
+    });
+  }
+
   // --- Copy deterrents -----------------------------------------------------
   // A speed bump, not protection: anyone determined can still read the bytes off the
   // wire, and the lightbox link points at a real image URL they can open directly.
@@ -47,6 +75,7 @@
     // Public pages opt in, and that covers every photograph on them, the lightbox
     // included. Client galleries deliberately do not: those photographs belong to the
     // person looking at them, and right-click-save is how many people expect to keep one.
+    // The exception is a gallery the client is still choosing from, which opts in.
     return (
       document.body.classList.contains("protect-images") ||
       !!node.closest(".entry__photos")

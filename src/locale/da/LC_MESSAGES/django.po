@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lauridsen-fotos\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-14 09:03+0100\n"
+"POT-Creation-Date: 2026-11-16 15:06+0100\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -58,78 +58,124 @@ msgstr ""
 "Lad feltet stå tomt for at få en genereret. Vises kun én gang, lige efter du "
 "gemmer."
 
-#: galleries/admin.py:69
+#: galleries/admin.py:71
 msgid "Access"
 msgstr "Adgang"
 
-#: galleries/admin.py:70
+#: galleries/admin.py:72
 msgid "Photographs"
 msgstr "Billeder"
 
-#: galleries/admin.py:71
+#: galleries/admin.py:74
+msgid "The client's choice"
+msgstr "Kundens valg"
+
+#: galleries/admin.py:77
 msgid "Record"
 msgstr "Registrering"
 
-#: galleries/admin.py:76
+#: galleries/admin.py:82
 msgid "status"
 msgstr "status"
 
-#: galleries/admin.py:79
+#: galleries/admin.py:85
 msgid "Expired — photos deleted"
 msgstr "Udløbet — billeder slettet"
 
-#: galleries/admin.py:81
+#: galleries/admin.py:87
 msgid "Past expiry — awaiting cleanup"
 msgstr "Over udløbsdatoen — afventer oprydning"
 
-#: galleries/admin.py:82
+#: galleries/admin.py:88
 msgid "Active"
 msgstr "Aktivt"
 
-#: galleries/admin.py:84 portfolio/admin.py:74 portfolio/models.py:130
+#: galleries/admin.py:90 portfolio/admin.py:74 portfolio/models.py:130
 #: timeline/admin.py:46
 msgid "photos"
 msgstr "billeder"
 
-#: galleries/admin.py:88
+#: galleries/admin.py:94
 msgid "remaining"
 msgstr "tilbage"
 
-#: galleries/admin.py:92
+#: galleries/admin.py:98
 #, python-format
 msgid "%(days)d days"
 msgstr "%(days)d dage"
 
-#: galleries/admin.py:94
+#: galleries/admin.py:100
 msgid "ZIP"
 msgstr "ZIP"
 
-#: galleries/admin.py:103
+#: galleries/admin.py:109
 msgid "Built (date unknown)"
 msgstr "Bygget (dato ukendt)"
 
-#: galleries/admin.py:104
+#: galleries/admin.py:110
 #, python-format
 msgid "Built %(when)s"
 msgstr "Bygget %(when)s"
 
-#: galleries/admin.py:105
+#: galleries/admin.py:111
 msgid "Not built — run “Rebuild download ZIP”"
 msgstr "Ikke bygget — kør “Byg download-ZIP igen”"
 
-#: galleries/admin.py:107
+#: galleries/admin.py:113
+msgid "choice"
+msgstr "valg"
+
+#: galleries/admin.py:119
+#, python-format
+msgid "Confirmed: %(count)d"
+msgstr "Bekræftet: %(count)d"
+
+#: galleries/admin.py:120
+#, python-format
+msgid "Choosing: %(count)d so far"
+msgstr "Vælger: %(count)d indtil nu"
+
+#: galleries/admin.py:122
+msgid "chosen photographs"
+msgstr "valgte billeder"
+
+#: galleries/admin.py:129
+#, python-format
+msgid "Confirmed %(when)s."
+msgstr "Bekræftet %(when)s."
+
+#: galleries/admin.py:133
+msgid "Not confirmed yet."
+msgstr "Ikke bekræftet endnu."
+
+#: galleries/admin.py:134
+#, python-format
+msgid "%(count)d chosen"
+msgstr "%(count)d valgt"
+
+#: galleries/admin.py:136
+#, python-format
+msgid "%(count)d chosen, %(included)d included, %(extra)d more than included"
+msgstr ""
+"%(count)d valgt, %(included)d inkluderet, %(extra)d flere end inkluderet"
+
+#: galleries/admin.py:146 galleries/notify.py:34
+msgid "Note from the client:"
+msgstr "Besked fra kunden:"
+
+#: galleries/admin.py:152
 msgid "client link"
 msgstr "klientlink"
 
-#: galleries/admin.py:132
+#: galleries/admin.py:177
 msgid "Password for this gallery:"
 msgstr "Adgangskode til dette galleri:"
 
-#: galleries/admin.py:134
+#: galleries/admin.py:179
 msgid "copy it now, it cannot be shown again."
 msgstr "kopier den nu, den kan ikke vises igen."
 
-#: galleries/admin.py:148
+#: galleries/admin.py:193
 #, python-format
 msgid ""
 "Added %(count)d photograph(s). Rebuild the download ZIP before sharing the "
@@ -138,64 +184,73 @@ msgstr ""
 "Tilføjede %(count)d billede(r). Byg download-ZIP'en igen, før du deler "
 "linket."
 
-#: galleries/admin.py:171
+#: galleries/admin.py:216
 msgid "Rebuild download ZIP"
 msgstr "Byg download-ZIP igen"
 
-#: galleries/admin.py:180
+#: galleries/admin.py:225
 #, python-format
 msgid "'%(label)s': archived %(count)d photograph(s)."
 msgstr "'%(label)s': arkiverede %(count)d billede(r)."
 
-#: galleries/admin.py:186
+#: galleries/admin.py:231
 #, python-format
 msgid "'%(label)s' has no photographs to archive."
 msgstr "'%(label)s' har ingen billeder at arkivere."
 
-#: galleries/admin.py:190
+#: galleries/admin.py:235
 msgid "Regenerate password"
 msgstr "Generer ny adgangskode"
 
-#: galleries/admin.py:199
+#: galleries/admin.py:244
 #, python-format
 msgid "New password for '%(label)s':"
 msgstr "Ny adgangskode til '%(label)s':"
 
-#: galleries/admin.py:205
+#: galleries/admin.py:250
 msgid "Extend by 30 days"
 msgstr "Forlæng med 30 dage"
 
-#: galleries/admin.py:212
+#: galleries/admin.py:257
 #, python-format
 msgid "Extended by %(days)d days."
 msgstr "Forlænget med %(days)d dage."
 
-#: galleries/admin.py:214
+#: galleries/admin.py:259
 msgid "Expire now (deletes the photographs)"
 msgstr "Luk nu (sletter billederne)"
 
-#: galleries/admin.py:220
+#: galleries/admin.py:265
 #, python-format
 msgid "'%(label)s': %(count)d photograph(s) deleted from disk."
 msgstr "'%(label)s': %(count)d billede(r) slettet fra disken."
+
+#: galleries/admin.py:270
+msgid "Reopen the client's choice"
+msgstr "Åbn kundens valg igen"
+
+#: galleries/admin.py:277
+#, python-format
+msgid "'%(label)s': the client can change their choice again."
+msgstr "'%(label)s': kunden kan ændre sit valg igen."
 
 #: galleries/apps.py:9
 msgid "Client galleries"
 msgstr "Klientgallerier"
 
-#: galleries/models.py:61
+#: galleries/models.py:63
 msgid "URL key"
 msgstr "URL-nøgle"
 
-#: galleries/models.py:65
+#: galleries/models.py:67
 msgid "Generated. This is the unguessable part of the gallery's link."
 msgstr "Genereret. Det er den del af galleriets link, man ikke kan gætte."
 
-#: galleries/models.py:68
+#: galleries/models.py:70
 msgid "label"
 msgstr "etiket"
 
-#: galleries/models.py:71
+#: galleries/models.py:73
 msgid ""
 "Your own reference, e.g. 'Sofie & Jonas, June wedding'. Never shown to the "
 "client."
@@ -203,71 +258,133 @@ msgstr ""
 "Din egen reference, f.eks. 'Sofie & Jonas, bryllup i juni'. Vises aldrig for "
 "klienten."
 
-#: galleries/models.py:75
+#: galleries/models.py:77
 msgid "client name"
 msgstr "klientnavn"
 
-#: galleries/models.py:78
+#: galleries/models.py:80
 msgid "Shown as a greeting on the gallery page. Optional."
 msgstr "Vises som en hilsen på galleriets side. Valgfrit."
 
-#: galleries/models.py:80
+#: galleries/models.py:82
 msgid "password hash"
 msgstr "adgangskode-hash"
 
-#: galleries/models.py:81
+#: galleries/models.py:83
 msgid "created"
 msgstr "oprettet"
 
-#: galleries/models.py:83
+#: galleries/models.py:85
 msgid "expires"
 msgstr "udløber"
 
-#: galleries/models.py:85
+#: galleries/models.py:87
 msgid "After this date the photographs are deleted from disk automatically."
 msgstr "Efter denne dato slettes billederne automatisk fra disken."
 
-#: galleries/models.py:88
+#: galleries/models.py:90
 msgid "photos deleted"
 msgstr "billeder slettet"
 
-#: galleries/models.py:91
+#: galleries/models.py:93
 msgid "Set by the expiry job once the files have been removed."
 msgstr "Sættes af udløbsjobbet, når filerne er fjernet."
 
-#: galleries/models.py:93
+#: galleries/models.py:95
 msgid "ZIP built"
 msgstr "ZIP bygget"
 
-#: galleries/models.py:98
+#: galleries/models.py:99
+msgid "the client chooses photographs"
+msgstr "kunden vælger billeder"
+
+#: galleries/models.py:102
+msgid ""
+"The client ticks the photographs they want and confirms. While this is on, "
+"photographs are shown at screen size only and nothing can be downloaded."
+msgstr ""
+"Kunden sætter flueben ved de billeder, de ønsker, og bekræfter. Så længe "
+"dette er slået til, vises billederne kun i skærmstørrelse, og intet kan "
+"downloades."
+
+#: galleries/models.py:107
+msgid "photographs included"
+msgstr "inkluderede billeder"
+
+#: galleries/models.py:111
+msgid ""
+"How many photographs the agreement covers. The client is told when they "
+"choose more. Leave empty for no number."
+msgstr ""
+"Hvor mange billeder aftalen dækker. Kunden får besked, hvis de vælger flere. "
+"Lad feltet stå tomt for intet antal."
+
+#: galleries/models.py:116
+msgid "selection confirmed"
+msgstr "valg bekræftet"
+
+#: galleries/models.py:118
+msgid "note from the client"
+msgstr "besked fra kunden"
+
+#: galleries/models.py:123
 msgid "client gallery"
 msgstr "klientgalleri"
 
-#: galleries/models.py:99
+#: galleries/models.py:124
 msgid "client galleries"
 msgstr "klientgallerier"
 
-#: galleries/models.py:218
+#: galleries/models.py:277
 msgid "gallery"
 msgstr "galleri"
 
-#: galleries/models.py:220 portfolio/models.py:114 timeline/models.py:114
+#: galleries/models.py:279 portfolio/models.py:114 timeline/models.py:114
 msgid "image"
 msgstr "billede"
 
-#: galleries/models.py:225
+#: galleries/models.py:280
+msgid "chosen by the client"
+msgstr "valgt af kunden"
+
+#: galleries/models.py:285
 msgid "gallery photo"
 msgstr "galleribillede"
 
-#: galleries/models.py:226
+#: galleries/models.py:286
 msgid "gallery photos"
 msgstr "galleribilleder"
 
-#: galleries/views.py:82
+#: galleries/notify.py:24
+msgid "Gallery:"
+msgstr "Galleri:"
+
+#: galleries/notify.py:24
+msgid "Client:"
+msgstr "Kunde:"
+
+#: galleries/notify.py:24
+msgid "Chosen:"
+msgstr "Valgt:"
+
+#: galleries/notify.py:25
+msgid "Included:"
+msgstr "Inkluderet:"
+
+#: galleries/notify.py:25
+msgid "More than included:"
+msgstr "Flere end inkluderet:"
+
+#: galleries/notify.py:37
+#, python-format
+msgid "Photographs chosen: %(label)s"
+msgstr "Billeder valgt: %(label)s"
+
+#: galleries/views.py:89
 msgid "Too many attempts. Please wait a little and try again."
 msgstr "For mange forsøg. Vent lidt, og prøv igen."
 
-#: galleries/views.py:96
+#: galleries/views.py:103
 msgid "That password is not correct."
 msgstr "Adgangskoden er ikke korrekt."
 
@@ -304,8 +421,12 @@ msgid "show albums on the front page"
 msgstr "vis albummer på forsiden"
 
 #: pages/models.py:21
-msgid "The front page shows a random mix of published albums and timeline entries, drawn afresh on every visit."
-msgstr "Forsiden viser et tilfældigt udvalg af udgivne albummer og tidslinjeindlæg, som skifter ved hvert besøg."
+msgid ""
+"The front page shows a random mix of published albums and timeline entries, "
+"drawn afresh on every visit."
+msgstr ""
+"Forsiden viser et tilfældigt udvalg af udgivne albummer og tidslinjeindlæg, "
+"som skifter ved hvert besøg."
 
 #: pages/models.py:26
 msgid "show timeline entries on the front page"
@@ -679,27 +800,27 @@ msgstr "Skriv til mig"
 msgid "Browse the portfolio"
 msgstr "Se portfolioen"
 
-#: templates/galleries/detail.html:6 templates/galleries/detail.html:16
+#: templates/galleries/detail.html:6 templates/galleries/detail.html:18
 msgid "Your photographs"
 msgstr "Dine billeder"
 
-#: templates/galleries/detail.html:14
+#: templates/galleries/detail.html:16
 #, python-format
 msgid "Photographs for %(name)s"
 msgstr "Billeder til %(name)s"
 
-#: templates/galleries/detail.html:22 templates/portfolio/category.html:31
+#: templates/galleries/detail.html:24 templates/portfolio/category.html:31
 #, python-format
 msgid "%(counter)s photograph"
 msgid_plural "%(counter)s photographs"
 msgstr[0] "%(counter)s billede"
 msgstr[1] "%(counter)s billeder"
 
-#: templates/galleries/detail.html:27
+#: templates/galleries/detail.html:29
 msgid "Download all as ZIP"
 msgstr "Hent alle som ZIP"
 
-#: templates/galleries/detail.html:33
+#: templates/galleries/detail.html:36
 #, python-format
 msgid ""
 "\n"
@@ -714,13 +835,101 @@ msgstr ""
 "        det du vil beholde inden da.\n"
 "      "
 
-#: templates/galleries/detail.html:45
+#: templates/galleries/detail.html:43
+#, python-format
+msgid ""
+"Thank you. You confirmed your choice of %(counter)s photograph on %(date)s."
+msgid_plural ""
+"Thank you. You confirmed your choice of %(counter)s photographs on %(date)s."
+msgstr[0] "Tak. Du bekræftede dit valg af %(counter)s billede den %(date)s."
+msgstr[1] "Tak. Du bekræftede dit valg af %(counter)s billeder den %(date)s."
+
+#: templates/galleries/detail.html:44
+msgid ""
+"The photographs you chose are marked below. Get in touch if you want to "
+"change anything."
+msgstr ""
+"De billeder, du har valgt, er markeret nedenfor. Skriv til mig, hvis du vil "
+"ændre noget."
+
+#: templates/galleries/detail.html:48
+#, python-format
+msgid ""
+"Tick the photographs you want, then confirm your choice at the bottom of the "
+"page. The gallery is available until %(date)s."
+msgstr ""
+"Sæt flueben ved de billeder, du ønsker, og bekræft dit valg nederst på "
+"siden. Galleriet er tilgængeligt til og med %(date)s."
+
+#: templates/galleries/detail.html:50
+#, python-format
+msgid "%(counter)s photograph is included."
+msgid_plural "%(counter)s photographs are included."
+msgstr[0] "%(counter)s billede er inkluderet."
+msgstr[1] "%(counter)s billeder er inkluderet."
+
+#: templates/galleries/detail.html:67
 msgid "Download original"
 msgstr "Hent original"
 
-#: templates/galleries/detail.html:50
+#: templates/galleries/detail.html:73
 msgid "Download"
 msgstr "Hent"
+
+#: templates/galleries/detail.html:76
+msgid "Chosen"
+msgstr "Valgt"
+
+#: templates/galleries/detail.html:80
+msgid "I want this one"
+msgstr "Dette vil jeg gerne have"
+
+#: templates/galleries/detail.html:92
+#, python-format
+msgid ""
+"<strong data-selection-count>%(chosen_count)s</strong> of %(included)s chosen"
+msgstr ""
+"<strong data-selection-count>%(chosen_count)s</strong> af %(included)s valgt"
+
+#: templates/galleries/detail.html:94
+#, python-format
+msgid "<strong data-selection-count>%(chosen_count)s</strong> chosen"
+msgstr "<strong data-selection-count>%(chosen_count)s</strong> valgt"
+
+#: templates/galleries/detail.html:100
+#, python-format
+msgid ""
+"You have chosen <strong data-selection-extra>%(extra_count)s</strong> more "
+"than the %(included)s that are included. You are welcome to — we will agree "
+"on the extra ones afterwards."
+msgstr ""
+"Du har valgt <strong data-selection-extra>%(extra_count)s</strong> flere end "
+"de %(included)s, der er inkluderet. Det må du gerne — vi aftaler de ekstra "
+"bagefter."
+
+#: templates/galleries/detail.html:105
+msgid "Tick at least one photograph before confirming."
+msgstr "Sæt flueben ved mindst ét billede, før du bekræfter."
+
+#: templates/galleries/detail.html:109
+msgid "A note for me, if you like"
+msgstr "En besked til mig, hvis du har lyst"
+
+#: templates/galleries/detail.html:114
+msgid "Save and continue later"
+msgstr "Gem og fortsæt senere"
+
+#: templates/galleries/detail.html:115
+msgid "Confirm my choice"
+msgstr "Bekræft mit valg"
+
+#: templates/galleries/detail.html:117
+msgid ""
+"Confirming sends your choice to me. After that it can only be changed by "
+"getting in touch."
+msgstr ""
+"Når du bekræfter, sendes dit valg til mig. Derefter kan det kun ændres ved "
+"at skrive til mig."
 
 #: templates/galleries/locked.html:6 templates/galleries/locked.html:13
 msgid "Private gallery"

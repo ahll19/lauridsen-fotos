@@ -5,6 +5,8 @@
 
 {% block title %}{% translate "Your photographs" %}{% endblock %}
 {% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{# While the client is choosing, the photographs get the same copy deterrents as public pages. #}
+{% block body_attrs %}{% if gallery.selection_mode %} class="protect-images"{% endif %}{% endblock %}
 
 {% block content %}
 <div class="wrap section">
@@ -22,36 +24,102 @@
         {% blocktranslate count counter=photo_count %}{{ counter }} photograph{% plural %}{{ counter }} photographs{% endblocktranslate %}
       </p>
 
-      {% if gallery.zip_exists %}
+      {% if gallery.downloads_allowed and gallery.zip_exists %}
         <a class="btn btn--primary" href="{% url 'galleries:download_zip' gallery.slug %}">
           {% translate "Download all as ZIP" %}
         </a>
       {% endif %}
     </div>
 
+    {% if not gallery.selection_mode %}
     <p class="notice notice--info">
       {% blocktranslate with date=gallery.expires_at|date:"j F Y" days=gallery.days_remaining %}
         This gallery is available until {{ date }} — {{ days }} days left. Please download
         anything you want to keep before then.
       {% endblocktranslate %}
     </p>
+    {% elif gallery.selection_confirmed %}
+    <p class="notice notice--success">
+      {% blocktranslate count counter=chosen_count with date=gallery.selection_confirmed_at|date:"j F Y" %}Thank you. You confirmed your choice of {{ counter }} photograph on {{ date }}.{% plural %}Thank you. You confirmed your choice of {{ counter }} photographs on {{ date }}.{% endblocktranslate %}
+      {% translate "The photographs you chose are marked below. Get in touch if you want to change anything." %}
+    </p>
+    {% else %}
+    <p class="notice notice--info">
+      {% blocktranslate with date=gallery.expires_at|date:"j F Y" %}Tick the photographs you want, then confirm your choice at the bottom of the page. The gallery is available until {{ date }}.{% endblocktranslate %}
+      {% if gallery.included_count %}
+        {% blocktranslate count counter=gallery.included_count %}{{ counter }} photograph is included.{% plural %}{{ counter }} photographs are included.{% endblocktranslate %}
+      {% endif %}
+    </p>
+    {% endif %}
   </header>
+
+  {% if gallery.selection_mode and not gallery.selection_confirmed %}
+  <form method="post" action="{% url 'galleries:select' gallery.slug %}" class="selection"
+        data-selection{% if gallery.included_count %} data-included="{{ gallery.included_count }}"{% endif %}>
+    {% csrf_token %}
+  {% endif %}
 
   <div class="photo-grid">
     {% for photo in photos %}
-      <figure class="photo photo--client">
+      <figure class="photo photo--client{% if gallery.selection_mode and photo.selected %} is-chosen{% endif %}">
         <a href="{% url 'galleries:photo' gallery.slug photo.pk %}?size=large"
            class="glightbox" data-gallery="client-gallery"
-           data-description="<a class='lightbox-download' href='{% url 'galleries:download_photo' gallery.slug photo.pk %}'>{% translate 'Download original' %}</a>">
+           {% if gallery.downloads_allowed %}data-description="<a class='lightbox-download' href='{% url 'galleries:download_photo' gallery.slug photo.pk %}'>{% translate 'Download original' %}</a>"{% endif %}>
           <img src="{% url 'galleries:photo' gallery.slug photo.pk %}" alt="" loading="lazy">
         </a>
         <figcaption>
-          <a class="photo__download" href="{% url 'galleries:download_photo' gallery.slug photo.pk %}">
-            {% translate "Download" %}
-          </a>
+          {% if gallery.downloads_allowed %}
+            <a class="photo__download" href="{% url 'galleries:download_photo' gallery.slug photo.pk %}">
+              {% translate "Download" %}
+            </a>
+          {% elif gallery.selection_confirmed %}
+            {% if photo.selected %}<span class="photo__chosen">✓ {% translate "Chosen" %}</span>{% endif %}
+          {% else %}
+            <label class="photo__choose">
+              <input type="checkbox" name="photos" value="{{ photo.pk }}"{% if photo.selected %} checked{% endif %}>
+              {% translate "I want this one" %}
+            </label>
+          {% endif %}
         </figcaption>
       </figure>
     {% endfor %}
   </div>
+
+  {% if gallery.selection_mode and not gallery.selection_confirmed %}
+    {# Only the count and the notice follow the screen; the note and buttons would cover a phone. #}
+    <div class="selection__status">
+      <p class="selection__count">
+        {% if gallery.included_count %}
+          {% blocktranslate with included=gallery.included_count %}<strong data-selection-count>{{ chosen_count }}</strong> of {{ included }} chosen{% endblocktranslate %}
+        {% else %}
+          {% blocktranslate %}<strong data-selection-count>{{ chosen_count }}</strong> chosen{% endblocktranslate %}
+        {% endif %}
+      </p>
+
+      {% if gallery.included_count %}
+      <p class="notice notice--flag" data-selection-over{% if not extra_count %} hidden{% endif %}>
+        {% blocktranslate with included=gallery.included_count %}You have chosen <strong data-selection-extra>{{ extra_count }}</strong> more than the {{ included }} that are included. You are welcome to — we will agree on the extra ones afterwards.{% endblocktranslate %}
+      </p>
+      {% endif %}
+    </div>
+
+    <div class="selection__bar">
+      {% if selection_error %}
+      <p class="notice notice--error">{% translate "Tick at least one photograph before confirming." %}</p>
+      {% endif %}
+
+      <label class="selection__note">
+        {% translate "A note for me, if you like" %}
+        <textarea name="note" rows="3" maxlength="2000"></textarea>
+      </label>
+
+      <div class="selection__actions">
+        <button class="btn" type="submit" name="action" value="save">{% translate "Save and continue later" %}</button>
+        <button class="btn btn--primary" type="submit" name="action" value="confirm">{% translate "Confirm my choice" %}</button>
+      </div>
+      <p class="selection__hint">{% translate "Confirming sends your choice to me. After that it can only be changed by getting in touch." %}</p>
+    </div>
+  </form>
+  {% endif %}
 </div>
 {% endblock %}

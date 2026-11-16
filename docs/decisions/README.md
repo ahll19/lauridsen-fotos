@@ -36,3 +36,4 @@ its decision; instead a new record supersedes it and says so.
 | [0014](0014-the-application-cannot-see-visitors-addresses.md) | The application cannot see visitors' addresses | Accepted |
 | [0015](0015-links-in-text-and-a-shared-tag-list.md) | Links in admin text, and timeline tags from a shared list | Accepted |
 | [0016](0016-the-timeline-stands-apart-from-the-portfolio.md) | The timeline stands apart from the portfolio | Accepted |
+| [0017](0017-clients-can-choose-photographs.md) | A client gallery can ask the client to choose photographs | Accepted |

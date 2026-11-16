@@ -7,6 +7,7 @@ from datetime import timedelta
 from io import BytesIO
 
 from django.conf import settings
+from django.core import mail
 from django.core.files.base import ContentFile
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
@@ -307,3 +308,130 @@ class GalleryModelTests(TestCase):
         self.assertEqual(gallery.build_zip(), 3)
         with zipfile.ZipFile(gallery.zip_path) as archive:
             self.assertEqual(len(archive.namelist()), 3)
+
+
+@override_settings(USE_X_ACCEL=False, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class GallerySelectionTests(TestCase):
+    """A gallery the client chooses from: no downloads, ticks, and a confirmation (ADR 0017)."""
+
+    def setUp(self):
+        self.gallery = make_gallery(photos=4)
+        self.gallery.selection_mode = True
+        self.gallery.included_count = 2
+        self.gallery.save()
+        self.url = self.gallery.get_absolute_url()
+        self.select_url = reverse("galleries:select", args=[self.gallery.slug])
+        self.photos = list(self.gallery.photos.all())
+        self.client.post(self.url, {"password": "correct-horse"})
+
+    def choose(self, photos, action="save", **extra):
+        return self.client.post(
+            self.select_url, {"photos": [p.pk for p in photos], "action": action, **extra}
+        )
+
+    def chosen(self):
+        return list(self.gallery.selected_photos().values_list("pk", flat=True))
+
+    def test_nothing_can_be_downloaded_while_choosing(self):
+        self.gallery.build_zip()
+        photo = self.photos[0]
+        for name, args in (
+            ("galleries:download_photo", [self.gallery.slug, photo.pk]),
+            ("galleries:download_zip", [self.gallery.slug]),
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 404)
+        page = self.client.get(self.url)
+        self.assertNotContains(page, "/download/")
+        # Screen-size viewing still works.
+        view = reverse("galleries:photo", args=[self.gallery.slug, photo.pk])
+        self.assertEqual(self.client.get(view).status_code, 200)
+
+    def test_ordinary_galleries_are_unchanged(self):
+        self.gallery.selection_mode = False
+        self.gallery.save()
+        page = self.client.get(self.url)
+        self.assertContains(page, "/download/")
+        self.assertNotContains(page, 'name="photos"')
+        self.assertEqual(self.choose(self.photos[:1]).status_code, 404)
+
+    def test_saving_keeps_the_ticks_without_confirming(self):
+        self.choose(self.photos[:2])
+        self.assertEqual(self.chosen(), [p.pk for p in self.photos[:2]])
+        self.choose(self.photos[1:2])
+        self.assertEqual(self.chosen(), [self.photos[1].pk])
+        self.gallery.refresh_from_db()
+        self.assertFalse(self.gallery.selection_confirmed)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_confirming_locks_the_choice_and_mails_the_owner(self):
+        self.choose(self.photos[:3], action="confirm", note="Gerne i sort-hvid")
+        self.gallery.refresh_from_db()
+        self.assertTrue(self.gallery.selection_confirmed)
+        self.assertEqual(self.gallery.selection_note, "Gerne i sort-hvid")
+        self.assertEqual(len(mail.outbox), 1)
+        body = mail.outbox[0].body
+        self.assertIn("Gerne i sort-hvid", body)
+        for photo in self.photos[:3]:
+            self.assertIn(photo.filename, body)
+        self.assertNotIn(self.photos[3].filename, body)
+        # Locked: a further change is refused and nothing moves.
+        self.assertEqual(self.choose(self.photos[:1]).status_code, 404)
+        self.assertEqual(len(self.chosen()), 3)
+        self.assertNotContains(self.client.get(self.url), 'name="photos"')
+
+    def test_choosing_more_than_included_is_flagged_and_never_priced(self):
+        self.choose(self.photos[:3])
+        page = self.client.get(self.url)
+        self.assertEqual(page.context["extra_count"], 1)
+        self.assertNotContains(page, "data-selection-over hidden")
+        self.choose(self.photos[:2])
+        self.assertContains(self.client.get(self.url), "data-selection-over hidden")
+
+    def test_no_number_means_no_flag(self):
+        self.gallery.included_count = None
+        self.gallery.save()
+        self.choose(self.photos)
+        page = self.client.get(self.url)
+        self.assertEqual(page.context["extra_count"], 0)
+        self.assertNotContains(page, "data-selection-over")
+
+    def test_confirming_nothing_is_refused(self):
+        response = self.choose([], action="confirm")
+        self.assertIn("empty=1", response["Location"])
+        self.gallery.refresh_from_db()
+        self.assertFalse(self.gallery.selection_confirmed)
+
+    def test_photographs_of_another_gallery_cannot_be_ticked(self):
+        other = make_gallery(photos=1)
+        foreign = other.photos.get()
+        self.choose([foreign])
+        foreign.refresh_from_db()
+        self.assertFalse(foreign.selected)
+
+    def test_choosing_needs_the_password(self):
+        response = Client().post(self.select_url, {"photos": [self.photos[0].pk]})
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(self.chosen(), [])
+
+    def test_owner_can_reopen_a_confirmed_choice(self):
+        self.choose(self.photos[:2], action="confirm")
+        self.gallery.refresh_from_db()
+        self.gallery.reopen_selection()
+        self.assertEqual(self.choose(self.photos[:1]).status_code, 302)
+        self.assertEqual(self.chosen(), [self.photos[0].pk])
+
+    def test_admin_shows_the_chosen_filenames(self):
+        from django.contrib.auth.models import User
+
+        self.choose(self.photos[:2], action="confirm")
+        owner = User.objects.create_superuser("owner", "o@example.com", "pw-for-tests-only")
+        admin_client = Client()
+        admin_client.force_login(owner)
+        page = admin_client.get(
+            reverse("admin:galleries_clientgallery_change", args=[self.gallery.pk])
+        )
+        self.assertContains(page, self.photos[0].filename)
+        self.assertEqual(
+            admin_client.get(reverse("admin:galleries_clientgallery_changelist")).status_code, 200
+        )

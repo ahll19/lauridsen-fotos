@@ -5,7 +5,7 @@ from django.contrib import admin, messages
 from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
-from ordered_model.admin import OrderedTabularInline
+from ordered_model.admin import OrderedInlineModelAdminMixin, OrderedTabularInline
 
 from core.forms import MultipleImageField
 
@@ -16,8 +16,8 @@ EXTENSION_DAYS = 30
 
 class GalleryPhotoInline(OrderedTabularInline):
     model = GalleryPhoto
-    fields = ("image", "order", "move_up_down_links")
-    readonly_fields = ("order", "move_up_down_links")
+    fields = ("image", "selected", "order", "move_up_down_links")
+    readonly_fields = ("selected", "order", "move_up_down_links")
     extra = 0
     ordering = ("order",)
 
@@ -38,11 +38,11 @@ class ClientGalleryForm(forms.ModelForm):
 
     class Meta:
         model = ClientGallery
-        fields = ["label", "client_name", "expires_at"]
+        fields = ["label", "client_name", "expires_at", "selection_mode", "included_count"]
 
 
 @admin.register(ClientGallery)
-class ClientGalleryAdmin(admin.ModelAdmin):
+class ClientGalleryAdmin(OrderedInlineModelAdminMixin, admin.ModelAdmin):
     form = ClientGalleryForm
     inlines = [GalleryPhotoInline]
     list_display = (
@@ -51,23 +51,29 @@ class ClientGalleryAdmin(admin.ModelAdmin):
         "photo_count",
         "expires_at",
         "remaining",
+        "selection_status",
         "zip_state",
         "link",
     )
-    list_filter = ("deleted",)
+    list_filter = ("deleted", "selection_mode")
     search_fields = ("label", "client_name", "slug")
-    readonly_fields = ("slug", "created_at", "link", "zip_state")
+    readonly_fields = ("slug", "created_at", "link", "zip_state", "selection_summary")
     actions = [
         "action_rebuild_zip",
         "action_regenerate_password",
         "action_extend",
         "action_expire_now",
+        "action_reopen_selection",
     ]
 
     fieldsets = (
         (None, {"fields": ("label", "client_name", "expires_at")}),
         (_("Access"), {"fields": ("slug", "link", "new_password")}),
         (_("Photographs"), {"fields": ("upload", "zip_state")}),
+        (
+            _("The client's choice"),
+            {"fields": ("selection_mode", "included_count", "selection_summary")},
+        ),
         (_("Record"), {"fields": ("created_at",), "classes": ("collapse",)}),
     )
 
@@ -103,6 +109,45 @@ class ClientGalleryAdmin(admin.ModelAdmin):
                 return _("Built (date unknown)")
             return _("Built %(when)s") % {"when": obj.zip_built_at.strftime("%Y-%m-%d %H:%M")}
         return format_html("<strong>{}</strong>", _("Not built — run “Rebuild download ZIP”"))
+
+    @admin.display(description=_("choice"))
+    def selection_status(self, obj):
+        if not obj.selection_mode:
+            return "—"
+        chosen = obj.selected_photos().count()
+        if obj.selection_confirmed:
+            return _("Confirmed: %(count)d") % {"count": chosen}
+        return _("Choosing: %(count)d so far") % {"count": chosen}
+
+    @admin.display(description=_("chosen photographs"))
+    def selection_summary(self, obj):
+        """What the client chose, with the filenames as text that can be copied."""
+        if not obj.pk or not obj.selection_mode:
+            return "—"
+        names = [photo.filename for photo in obj.selected_photos()]
+        if obj.selection_confirmed:
+            state = _("Confirmed %(when)s.") % {
+                "when": timezone.localtime(obj.selection_confirmed_at).strftime("%d/%m/%Y %H:%M")
+            }
+        else:
+            state = _("Not confirmed yet.")
+        count = _("%(count)d chosen") % {"count": len(names)}
+        if obj.included_count is not None:
+            count = _("%(count)d chosen, %(included)d included, %(extra)d more than included") % {
+                "count": len(names),
+                "included": obj.included_count,
+                "extra": obj.extra_count(len(names)),
+            }
+        return format_html(
+            "<p><strong>{}</strong> {}</p><p>{} {}</p>"
+            '<textarea readonly rows="{}" cols="60">{}</textarea>',
+            state,
+            count,
+            _("Note from the client:"),
+            obj.selection_note or "—",
+            min(max(len(names), 2), 15),
+            "\n".join(names),
+        )
 
     @admin.display(description=_("client link"))
     def link(self, obj):
@@ -220,4 +265,15 @@ class ClientGalleryAdmin(admin.ModelAdmin):
                 _("'%(label)s': %(count)d photograph(s) deleted from disk.")
                 % {"label": gallery.label, "count": count},
                 level=messages.WARNING,
+            )
+
+    @admin.action(description=_("Reopen the client's choice"))
+    def action_reopen_selection(self, request, queryset):
+        """Lets the client change a confirmed choice. Their ticks and note are kept."""
+        for gallery in queryset.filter(selection_confirmed_at__isnull=False):
+            gallery.reopen_selection()
+            self.message_user(
+                request,
+                _("'%(label)s': the client can change their choice again.")
+                % {"label": gallery.label},
             )

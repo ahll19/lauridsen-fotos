@@ -166,6 +166,30 @@ gets an explanation rather than a dead link, and then the record goes too. **For
 dage** postpones it; **Luk nu** deletes the photographs at once. Deleting a gallery by hand
 removes its files the same way.
 
+#### Letting the client choose
+
+When a shoot has more photographs than the agreement covers, the gallery can ask the client
+which ones they want before anything is delivered.
+
+1. On the gallery, tick **Kunden vælger billeder** and, if you like, set **Inkluderede
+   billeder** to the number the agreement covers. Save, and send the link and password as
+   usual. No ZIP is needed.
+2. The client sees the photographs at screen size, with a tick box under each, and cannot
+   download anything. A count follows them down the page. If they tick more than the
+   included number, a notice says so and that you will agree on the extra ones; no price is
+   shown anywhere.
+3. They can save and come back, add a note, and finally press **Bekræft mit valg**. You get
+   an email with the filenames and the note.
+4. The gallery's page in the admin shows the same under **Kundens valg**, with the filenames
+   in a box to copy from. The list of galleries shows who is still choosing.
+
+A confirmed choice is locked. If the client changes their mind, tick the gallery in the list
+and run **Åbn kundens valg igen**.
+
+To deliver, either untick **Kunden vælger billeder**, which turns downloads on for every
+photograph in that gallery, or make a new gallery with the finished photographs. The choice
+is deleted with the gallery when it expires, so keep the email if you need the list.
+
 ## Configuration
 
 Ports, schedules, expiry windows, the admin path and upload limits all come from `.env`, and
